@@ -17,7 +17,9 @@ const Header = () => {
 
   const handleResume = (e) => {
     e.preventDefault();
-    triggerTransition(() => window.open("/Muhammad Zamin resume.pdf", "_blank"));
+    triggerTransition(() => {
+      window.location.hash = "#resume";
+    });
   };
 
   return (
@@ -60,7 +62,7 @@ const Header = () => {
             Selected Work →
           </a>
           <a
-            href="/Muhammad Zamin resume.pdf"
+            href="#resume"
             className="btn-editorial"
             id="hero-cta-resume"
             onClick={handleResume}

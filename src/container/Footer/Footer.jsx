@@ -2,15 +2,22 @@ import React from "react";
 import { motion } from "framer-motion";
 import { AppWrap, MotionWrap } from "../../wrapper";
 import { BsGithub, BsLinkedin, BsYoutube, BsFileText } from "react-icons/bs";
-// import { usePageTransition } from "../../components/PageTransition/PageTransitionContext";
+import { usePageTransition } from "../../components/PageTransition/PageTransitionContext";
 import "./Footer.scss";
 
 const Footer = () => {
-  // const { triggerTransition } = usePageTransition();
+  const { triggerTransition } = usePageTransition();
 
   const handleEmail = (e) => {
     e.preventDefault();
-    window.location.href = "mailto:zamin@my.yorku.ca";
+    window.location.href = "mailto:zaminjamal.zj@gmail.com";
+  };
+
+  const handleResume = (e) => {
+    e.preventDefault();
+    triggerTransition(() => {
+      window.location.hash = "#resume";
+    });
   };
 
   return (
@@ -52,7 +59,7 @@ const Footer = () => {
 
         <div className="footer-section__links-group">
           <motion.a
-            href="mailto:zamin@my.yorku.ca"
+            href="mailto:zaminjamal.zj@gmail.com"
             className="footer-section__email"
             onClick={handleEmail}
             id="footer-email"
@@ -61,7 +68,7 @@ const Footer = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
           >
-            zamin@my.yorku.ca
+            zaminjamal.zj@gmail.com
           </motion.a>
 
           <motion.span
@@ -132,12 +139,11 @@ const Footer = () => {
           <span>YouTube</span>
         </a>
         <a
-          href="/Muhammad Zamin resume.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#resume"
           className="footer-social-link"
           aria-label="Resume"
           id="footer-resume"
+          onClick={handleResume}
         >
           <BsFileText />
           <span>Resume</span>

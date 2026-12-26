@@ -64,6 +64,7 @@ const Navbar = () => {
 
   const handleResumeClick = (e) => {
     e.preventDefault();
+    setToggle(false);
     triggerTransition(() => {
       window.location.hash = "#resume";
     });
@@ -105,7 +106,7 @@ const Navbar = () => {
       <div className="navbar__right">
         <ThemeToggle />
         <a
-          href="/Muhammad Zamin resume.pdf"
+          href="#resume"
           className={`navbar__resume ${window.location.hash === "#resume" ? "navbar__resume--active" : ""}`}
           id="navbar-resume"
           onClick={handleResumeClick}
@@ -167,7 +168,7 @@ const Navbar = () => {
                   transition={{ delay: 0.08 + sections.length * 0.06, duration: 0.35 }}
                 >
                   <a
-                    href="/Muhammad Zamin resume.pdf"
+                    href="#resume"
                     className={`navbar__mobile-resume-link ${window.location.hash === "#resume" ? "active" : ""}`}
                     id="mobile-nav-resume"
                     onClick={handleResumeClick}
