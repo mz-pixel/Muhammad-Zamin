@@ -51,6 +51,7 @@ const Skills = () => {
                       src={skill.icon}
                       alt={skill.name}
                       className="skill-row__img"
+                      loading="lazy"
                     />
                   </span>
                   <span className="skill-row__name">{skill.name}</span>

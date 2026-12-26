@@ -125,6 +125,20 @@ const Work = () => {
                           setSelectedProject((prev) => prev?.title === work.title ? null : work);
                         }
                       }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (isMobile) {
+                            setActiveMobileProject((prev) =>
+                              prev === work.title ? null : work.title,
+                            );
+                          } else {
+                            setSelectedProject((prev) => prev?.title === work.title ? null : work);
+                          }
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
                       id={`project-${work.title.toLowerCase().replace(/\s+/g, "-")}`}
                     >
                       {/* ── Main row content ── */}
@@ -215,6 +229,7 @@ const Work = () => {
                                 src={work.img}
                                 alt={work.title}
                                 className="project-row__mobile-img"
+                                loading="lazy"
                               />
                             </div>
                             <p className="project-row__desc">
@@ -281,6 +296,7 @@ const Work = () => {
                       src={displayProject.img}
                       alt={displayProject.title}
                       className="work-showcase__image"
+                      loading="lazy"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}

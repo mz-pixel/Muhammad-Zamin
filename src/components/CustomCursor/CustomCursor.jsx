@@ -42,8 +42,19 @@ const CustomCursor = () => {
       }
     };
 
-    const onMouseEnterLink = () => setHovered(true);
-    const onMouseLeaveLink = () => setHovered(false);
+    const onMouseOver = (e) => {
+      if (e.target.closest("a, button, [data-cursor-hover]")) {
+        setHovered(true);
+      }
+    };
+
+    const onMouseOut = (e) => {
+      const leaving = e.target.closest("a, button, [data-cursor-hover]");
+      const entering = e.relatedTarget?.closest?.("a, button, [data-cursor-hover]");
+      if (leaving && !entering) {
+        setHovered(false);
+      }
+    };
 
     const tick = () => {
       ring.current.x += (mouse.current.x - ring.current.x) * LERP_FACTOR;
@@ -54,31 +65,16 @@ const CustomCursor = () => {
       rafId.current = requestAnimationFrame(tick);
     };
 
-    const attachHoverListeners = () => {
-      const els = document.querySelectorAll("a, button, [data-cursor-hover]");
-      els.forEach((el) => {
-        el.addEventListener("mouseenter", onMouseEnterLink);
-        el.addEventListener("mouseleave", onMouseLeaveLink);
-      });
-    };
-
-    // Re-attach on DOM changes (for dynamic content)
-    const observer = new MutationObserver(attachHoverListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
-    attachHoverListeners();
-
+    document.addEventListener("mouseover", onMouseOver);
+    document.addEventListener("mouseout", onMouseOut);
     window.addEventListener("mousemove", onMouseMove);
     rafId.current = requestAnimationFrame(tick);
 
     return () => {
+      document.removeEventListener("mouseover", onMouseOver);
+      document.removeEventListener("mouseout", onMouseOut);
       window.removeEventListener("mousemove", onMouseMove);
       cancelAnimationFrame(rafId.current);
-      observer.disconnect();
-      const els = document.querySelectorAll("a, button, [data-cursor-hover]");
-      els.forEach((el) => {
-        el.removeEventListener("mouseenter", onMouseEnterLink);
-        el.removeEventListener("mouseleave", onMouseLeaveLink);
-      });
     };
   }, []);
 

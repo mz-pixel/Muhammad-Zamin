@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { Footer, Header, Skills, Work, About, Resume } from "./container";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { Footer, Header, Skills, Work, About } from "./container";
 import { Navbar } from "./components";
 import { PageTransitionProvider } from "./components/PageTransition/PageTransitionContext";
 import PageTransition from "./components/PageTransition/PageTransition";
@@ -8,14 +9,20 @@ import { ThemeProvider } from "./context/ThemeContext";
 import Lenis from "lenis";
 import "./App.scss";
 
+const Resume = lazy(() => import("./container/Resume/Resume"));
+
 // Inner app
 const AppInner = () => {
   const [view, setView] = useState(window.location.hash === "#resume" ? "resume" : "home");
+  const lenisRef = useRef(null);
 
   useEffect(() => {
     const handleHashChange = () => {
       setView(window.location.hash === "#resume" ? "resume" : "home");
       // Scroll container to top when view swaps
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      }
       const scrollContainer = document.querySelector(".app__scroll-container");
       if (scrollContainer) scrollContainer.scrollTop = 0;
     };
@@ -24,6 +31,8 @@ const AppInner = () => {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const scrollContainer = document.querySelector(".app__scroll-container");
     if (!scrollContainer) return;
 
@@ -36,6 +45,7 @@ const AppInner = () => {
       wheelMultiplier: 1.0,
       touchMultiplier: 2.0,
     });
+    lenisRef.current = lenis;
 
     let rafId;
     function raf(time) {
@@ -45,6 +55,7 @@ const AppInner = () => {
     rafId = requestAnimationFrame(raf);
 
     return () => {
+      lenisRef.current = null;
       lenis.destroy();
       cancelAnimationFrame(rafId);
     };
@@ -55,11 +66,13 @@ const AppInner = () => {
       <div className="viewport-frame" />
       <CustomCursor />
       <PageTransition />
-      <Navbar />
+      <Navbar view={view} />
       <div className="app">
         <div className="app__scroll-container">
           {view === "resume" ? (
-            <Resume />
+            <Suspense fallback={null}>
+              <Resume />
+            </Suspense>
           ) : (
             <>
               <Header />
@@ -76,11 +89,13 @@ const AppInner = () => {
 };
 
 const App = () => (
-  <ThemeProvider>
-    <PageTransitionProvider>
-      <AppInner />
-    </PageTransitionProvider>
-  </ThemeProvider>
+  <MotionConfig reducedMotion="user">
+    <ThemeProvider>
+      <PageTransitionProvider>
+        <AppInner />
+      </PageTransitionProvider>
+    </ThemeProvider>
+  </MotionConfig>
 );
 
 export default App;

@@ -104,8 +104,10 @@
   color: var(--text-primary);
   text-decoration: none;
   letter-spacing: -0.01em;
+  background: transparent;
+  border: none;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 0.25rem;
+  padding: 0 0 0.25rem 0;
   cursor: none;
   transition: color 0.25s ease, border-color 0.25s ease;
 
@@ -113,6 +115,11 @@
     color: var(--accent);
     border-bottom-color: var(--accent);
   }
+}
+
+.footer-section__email--copied {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 /* Social */

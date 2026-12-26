@@ -14,11 +14,12 @@ const sectionLabels = {
   contact: "Contact",
 };
 
-const Navbar = () => {
+const Navbar = ({ view }) => {
   const [toggle, setToggle]   = useState(false);
   const [active, setActive]   = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const { triggerTransition }   = usePageTransition();
+  const isResumeView = view === "resume";
 
   useEffect(() => {
     const scrollContainer = document.querySelector(".app__scroll-container");
@@ -40,10 +41,19 @@ const Navbar = () => {
     return () => scrollContainer.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock scroll on mobile menu open
+  // Lock scroll and support Escape on mobile menu open
   useEffect(() => {
     document.body.style.overflow = toggle ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!toggle) return () => { document.body.style.overflow = ""; };
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setToggle(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [toggle]);
 
   const scrollTo = (id) => {
@@ -92,7 +102,7 @@ const Navbar = () => {
         {sections.map((item) => (
           <li key={`nav-${item}`}>
             <button
-              className={`navbar__link ${active === item && window.location.hash !== "#resume" ? "navbar__link--active" : ""}`}
+              className={`navbar__link ${active === item && !isResumeView ? "navbar__link--active" : ""}`}
               onClick={() => scrollTo(item)}
               id={`nav-link-${item}`}
             >
@@ -107,7 +117,7 @@ const Navbar = () => {
         <ThemeToggle />
         <a
           href="#resume"
-          className={`navbar__resume ${window.location.hash === "#resume" ? "navbar__resume--active" : ""}`}
+          className={`navbar__resume ${isResumeView ? "navbar__resume--active" : ""}`}
           id="navbar-resume"
           onClick={handleResumeClick}
         >
@@ -120,6 +130,7 @@ const Navbar = () => {
         className="navbar__mobile-toggle"
         onClick={() => setToggle(!toggle)}
         aria-label="Toggle mobile menu"
+        aria-expanded={toggle}
         id="navbar-mobile-toggle"
       >
         {toggle ? <HiX /> : <HiMenuAlt4 />}
@@ -155,7 +166,7 @@ const Navbar = () => {
                   >
                     <button
                       onClick={() => scrollTo(item)}
-                      className={active === item && window.location.hash !== "#resume" ? "active" : ""}
+                      className={active === item && !isResumeView ? "active" : ""}
                       id={`mobile-nav-${item}`}
                     >
                       {sectionLabels[item]}
@@ -169,7 +180,7 @@ const Navbar = () => {
                 >
                   <a
                     href="#resume"
-                    className={`navbar__mobile-resume-link ${window.location.hash === "#resume" ? "active" : ""}`}
+                    className={`navbar__mobile-resume-link ${isResumeView ? "active" : ""}`}
                     id="mobile-nav-resume"
                     onClick={handleResumeClick}
                   >

@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--section-padding);
-  overflow: hidden;
+  overflow-x: clip;
   scroll-margin-top: var(--navbar-height);
 
   @media screen and (max-width: 768px) {

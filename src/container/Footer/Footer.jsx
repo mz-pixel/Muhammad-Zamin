@@ -1,16 +1,40 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AppWrap, MotionWrap } from "../../wrapper";
 import { BsGithub, BsLinkedin, BsYoutube, BsFileText } from "react-icons/bs";
 import { usePageTransition } from "../../components/PageTransition/PageTransitionContext";
 import "./Footer.scss";
 
+const EMAIL = "zaminjamal.zj@gmail.com";
+
 const Footer = () => {
   const { triggerTransition } = usePageTransition();
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
 
-  const handleEmail = (e) => {
-    e.preventDefault();
-    window.location.href = "mailto:zaminjamal.zj@gmail.com";
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = EMAIL;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
   };
 
   const handleResume = (e) => {
@@ -58,18 +82,19 @@ const Footer = () => {
         </motion.span>
 
         <div className="footer-section__links-group">
-          <motion.a
-            href="mailto:zaminjamal.zj@gmail.com"
-            className="footer-section__email"
-            onClick={handleEmail}
+          <motion.button
+            type="button"
+            className={`footer-section__email ${copied ? "footer-section__email--copied" : ""}`}
+            onClick={handleCopyEmail}
             id="footer-email"
+            aria-label={copied ? "Email copied to clipboard" : `Copy ${EMAIL} to clipboard`}
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
           >
-            zaminjamal.zj@gmail.com
-          </motion.a>
+            {copied ? "Copied!" : EMAIL}
+          </motion.button>
 
           <motion.span
             className="footer-section__divider"
